@@ -32,7 +32,7 @@ final class InMemoryContainer implements ContainerInterface
         return array_key_exists($id, $this->services);
     }
 
-    public function set(string $id, mixed $item): void
+    public function set(string $id, \Laminas\Filter\FilterPluginManager $item): void
     {
         $this->services[$id] = $item;
     }

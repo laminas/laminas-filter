@@ -50,6 +50,11 @@ final class FileInformation
         return $this->mediaType;
     }
 
+    /**
+     * @param (false|int|string)[]|\Laminas\Diactoros\UploadedFile|mixed|string $value
+     *
+     * @psalm-param T|\Laminas\Diactoros\UploadedFile|array{error: 0, tmp_name: '/home/matthew/git/github.com/laminas/laminas-filter-ghsa-322h-373j-vqfm/test/File/fixtures/File1.txt'|'Foo', name: 'Foo'|'Foo.txt', type: 'text/plain', size: false|int}|string $value
+     */
     public static function factory(mixed $value): self
     {
         if (! self::isPossibleFile($value)) {
@@ -92,6 +97,10 @@ final class FileInformation
 
     /**
      * Returns true when the argument is a PSR upload, a PHP $_FILES array or a file path to an on-disk file
+     *
+     * @param mixed $value
+     *
+     * @psalm-param T $value
      */
     public static function isPossibleFile(mixed $value): bool
     {
