@@ -233,7 +233,7 @@ class Tar extends AbstractCompressionAlgorithm
             $target = dirname($target) . DIRECTORY_SEPARATOR;
         }
 
-        $result = $archive->extract($target);
+        $result = $archive->extract($target, false, false);
         if ($result === false) {
             throw new Exception\RuntimeException('Error while extracting the Tar archive');
         }
