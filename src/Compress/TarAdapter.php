@@ -119,7 +119,7 @@ final class TarAdapter implements ArchiveAdapterInterface
 
         $archive = new Archive_Tar($archivePath);
 
-        $result = $archive->extract($targetDirectory);
+        $result = $archive->extract($targetDirectory, false, false);
 
         if ($result === false) {
             throw new RuntimeException('Error while extracting the Tar archive');
