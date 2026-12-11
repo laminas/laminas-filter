@@ -346,13 +346,14 @@ Attempting to use these filters without the relevant extension or dependency ins
 
 - `archive`: This is the destination archive. The option is required and must be a path to the target archive in a directory that exists, and is writable by PHP.
 - `adapter`: Archive adapter - can be either `zip` or `tar` or an instance of `Laminas\Filter\Compress\ArchiveAdapterInterface`.
-- `fileName`: When archiving arbitrary strings, the string will be placed in a file with this name prior to archiving.
+- `fileName`: This option decides how string input is interpreted. When configured, all string input is archived verbatim in a file with this name and is never resolved as a local file or directory path. Omit it to archive file or directory paths. Uploads are archived as files in either mode.
 
 ### General Considerations
 
 - If an archive already exists at the configured target archive, it will be overwritten.
 - The filter will return the configured archive path for successfully filtered content.
 - If the input cannot be filtered, the given value will be returned un-changed.
+- The `fileName` option decides how strings are interpreted. Without it, strings naming existing files or directories are resolved as paths and any other string raises a `RuntimeException`.
 
 ### Archiving a File Path
 
@@ -378,6 +379,11 @@ $filter = new Laminas\Filter\CompressToArchive([
 $archiveLocation = $filter->filter('/path/to/directory');
 ```
 
+NOTE: **Path Strings are Only Resolved without `fileName`**
+File and directory path strings are resolved as paths only when the `fileName` option is omitted.
+With `fileName` configured, these strings are archived as literal text under the configured name.
+A string that is not an existing path raises a `RuntimeException` when `fileName` is omitted.
+
 ### Archiving Arbitrary Strings
 
 If you wish to accept arbitrary string content, those contents will first be placed in a file with the file name configured in the *(required)* option `fileName` and archived in the configured archive location:
@@ -390,6 +396,11 @@ $filter = new Laminas\Filter\CompressToArchive([
 
 $filter->filter('Kermit the Frog');
 ```
+
+NOTE: **Strings are Never Resolved as Local Paths**
+Strings are never resolved as local file or directory paths in this mode.
+A string naming an existing file or directory is archived verbatim, so the contents of server files cannot leak into the archive.
+To archive a path instead, use a filter without the `fileName` option.
 
 ### Archiving PSR7 Uploaded Files and PHP Uploads
 
@@ -404,6 +415,7 @@ $filter->filter($uploadedFile);
 
 Note that PHP provides randomised filenames without a filename extension, so you may need to implement additional measures to track the contents of the archive as something more meaningful.
 This filter does not use the "Client File Name" provided as part of the uploaded file information because it can't be guaranteed to be sanitised prior to filtering.
+The `fileName` option does not affect uploads: `$_FILES` arrays and PSR7 `UploadedFileInterface` instances are always archived as files, whether `fileName` is configured or not.
 
 ### Using a Different Adapter
 
