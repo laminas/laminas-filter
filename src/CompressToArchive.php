@@ -49,20 +49,29 @@ final class CompressToArchive implements FilterInterface
     /**
      * Compress content to an archive
      *
-     * Given a file path, the file will be compressed into the configured archive. When a directory path is
-     * encountered, the directory contents will be compressed to the configured archive. When arbitrary strings are
-     * received, they are treated as the contents of the file to compress. In this case, a target file name _must_ be
-     * provided in the options.
+     * When the `fileName` option is configured, all string input is treated as
+     * literal content and archived in a file with that name. Strings are never
+     * resolved as local file or directory paths in this mode. When `fileName`
+     * is omitted, strings naming existing files or directories are treated as
+     * paths: the file, or the directory contents, are compressed. Any other
+     * string raises a RuntimeException.
      *
-     * File paths can be passed as either a string, a PHP $_FILES array, or, a PSR UploadedFileInterface
+     * File paths can be passed as a string, a PHP $_FILES array, or a PSR
+     * UploadedFileInterface. Uploads are archived as files in either mode.
      *
-     * The return value is the full path to the archive containing the file/s or string provided, or, the un-filtered
-     * input if filtering is not possible.
+     * The return value is the full path to the archive containing the file/s or
+     * string provided, or, the un-filtered input if filtering is not possible.
      *
      * @inheritDoc
      */
     public function filter(mixed $value): mixed
     {
+        if (is_string($value) && $this->fileName !== null) {
+            $this->adapter->archiveStringToFile($this->archive, $this->fileName, $value);
+
+            return $this->archive;
+        }
+
         if (is_string($value) && $value !== '' && is_dir($value)) {
             /** @psalm-var non-empty-string $value This is required for now. Psalm cannot seem to infer the type here. */
             $this->adapter->archiveDirectoryContents($this->archive, $value);
@@ -82,13 +91,7 @@ final class CompressToArchive implements FilterInterface
             return $value;
         }
 
-        if ($this->fileName === null) {
-            throw new RuntimeException('The `fileName` option must be present when compressing arbitrary strings');
-        }
-
-        $this->adapter->archiveStringToFile($this->archive, $this->fileName, $value);
-
-        return $this->archive;
+        throw new RuntimeException('The `fileName` option must be present when compressing arbitrary strings');
     }
 
     public function __invoke(mixed $value): mixed
