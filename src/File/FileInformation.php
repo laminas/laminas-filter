@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Laminas\Filter\File;
 
 use finfo;
+use Laminas\Diactoros\UploadedFile;
 use Laminas\Filter\Exception\RuntimeException;
 use Psr\Http\Message\UploadedFileInterface;
 
@@ -50,13 +51,13 @@ final class FileInformation
         return $this->mediaType;
     }
 
+    // phpcs:disable Generic.Files.LineLength.TooLong
     /**
-     * @param (false|int|string)[]|\Laminas\Diactoros\UploadedFile|mixed|string $value
-     *
-     * @psalm-param T|\Laminas\Diactoros\UploadedFile|array{error: 0, tmp_name: '/home/matthew/git/github.com/laminas/laminas-filter-ghsa-322h-373j-vqfm/test/File/fixtures/File1.txt'|'Foo', name: 'Foo'|'Foo.txt', type: 'text/plain', size: false|int}|string $value
+     * @psalm-param T|UploadedFile|array{error: 0, tmp_name: '/home/matthew/git/github.com/laminas/laminas-filter-ghsa-322h-373j-vqfm/test/File/fixtures/File1.txt'|'Foo', name: 'Foo'|'Foo.txt', type: 'text/plain', size: false|int}|string $value
      */
     public static function factory(mixed $value): self
     {
+        // phpcs:enable Generic.Files.LineLength.TooLong
         if (! self::isPossibleFile($value)) {
             throw new RuntimeException('Cannot detect any file information');
         }
@@ -97,8 +98,6 @@ final class FileInformation
 
     /**
      * Returns true when the argument is a PSR upload, a PHP $_FILES array or a file path to an on-disk file
-     *
-     * @param mixed $value
      *
      * @psalm-param T $value
      */

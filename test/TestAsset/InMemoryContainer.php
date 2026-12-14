@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaminasTest\Filter\TestAsset;
 
+use Laminas\Filter\FilterPluginManager;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
@@ -32,7 +33,7 @@ final class InMemoryContainer implements ContainerInterface
         return array_key_exists($id, $this->services);
     }
 
-    public function set(string $id, \Laminas\Filter\FilterPluginManager $item): void
+    public function set(string $id, FilterPluginManager $item): void
     {
         $this->services[$id] = $item;
     }
